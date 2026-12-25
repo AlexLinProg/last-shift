@@ -33,3 +33,43 @@ html, body {
   display: flex;
   flex-direction: column;
 }
+
+@media (min-width: 480px) {
+  .phone {
+    height: 92vh;
+    border-radius: 36px;
+    border: 10px solid #1c2029;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  }
+}
+
+.status {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 18px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cfd3dc;
+}
+
+.status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+.battery {
+  display: inline-block;
+  width: 22px;
+  height: 11px;
+  border: 1.5px solid #cfd3dc;
+  border-radius: 3px;
+  padding: 1px;
+}
+
+.battery i { display: block; height: 100%; background: #e5a03a; border-radius: 1px; }
+
+.view {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
