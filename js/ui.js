@@ -57,8 +57,50 @@
       '</div>';
   }
 
+  function nl(s) {
+    return esc(s).replace(/\n/g, '<br>');
+  }
+
+  function header(title) {
+    return '<div class="app-head">' + btn('back', null, 'back', '‹') +
+      '<span class="app-title">' + esc(title) + '</span></div>';
+  }
+
+  function listItem(act, arg, title, sub, right) {
+    return btn(act, arg, 'row',
+      '<span class="row-main"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></span>' +
+      (right ? '<span class="row-right">' + esc(right) + '</span>' : ''));
+  }
+
+  function find(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  var apps = {
+    notes: {
+      name: 'Заметки', icon: '✎', color: '#d9a821',
+      render: function (sub) {
+        if (sub) {
+          var n = find(S.notes, sub);
+          return header(n.title) + '<div class="paper"><div class="muted">' + esc(n.date) + '</div>' +
+            '<p>' + nl(n.text) + '</p></div>';
+        }
+        return header('Заметки') + S.notes.map(function (n) {
+          return listItem('open', n.id, n.title, n.text.split('\n')[0], n.date);
+        }).join('');
+      }
+    }
+  };
+
   function homeView() {
-    return '<div class="home"></div>';
+    var icons = Object.keys(apps).map(function (id) {
+      var a = apps[id];
+      return btn('app', id, 'icon',
+        '<span class="icon-img" style="background:' + a.color + '">' + a.icon + '</span>' +
+        '<span class="icon-name">' + esc(a.name) + '</span>');
+    }).join('');
+    return '<div class="home"><div class="grid">' + icons + '</div></div>';
   }
 
   var actions = {
@@ -72,15 +114,25 @@
         else { state.pinError = true; state.pin = ''; }
       }
     },
-    'pin-del': function () { state.pin = state.pin.slice(0, -1); }
+    'pin-del': function () { state.pin = state.pin.slice(0, -1); },
+    app: function (id) { state.view = 'app'; state.app = id; state.sub = null; },
+    open: function (id) { state.sub = id; },
+    back: function () {
+      if (state.sub) state.sub = null;
+      else state.view = 'home';
+    },
+    home: function () { state.view = 'home'; state.sub = null; }
   };
 
   function render() {
     var body = '';
     if (state.view === 'lock') body = lockView();
     else if (state.view === 'pin') body = pinView();
+    else if (state.view === 'app') body = '<div class="app">' + apps[state.app].render(state.sub) + '</div>';
     else body = homeView();
-    screen.innerHTML = statusBar() + '<div class="view">' + body + '</div>';
+    var bar = state.view === 'app' || state.view === 'home'
+      ? '<div class="navbar">' + btn('home', null, 'home-btn', '') + '</div>' : '';
+    screen.innerHTML = statusBar() + '<div class="view">' + body + '</div>' + bar;
   }
 
   screen.addEventListener('click', function (e) {
