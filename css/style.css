@@ -105,4 +105,47 @@ html, body {
   margin-bottom: 2px;
 }
 
-.lock-hint { margin-top: auto; color: #7d8596; font-size: 13px; padding-top: 20px; }
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lock-hint { margin-top: auto; color: #7d8596; font-size: 13px; padding: 20px; }
+
+.pin {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: #151925;
+}
+
+.pin-title { color: #c2c8d4; }
+.pin-dots { display: flex; gap: 16px; }
+.pin-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #c2c8d4; }
+.pin-dots i.on { background: #c2c8d4; }
+
+.shake { animation: shake .3s; }
+@keyframes shake {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 26px; }
+
+.key {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .07);
+  font-size: 28px;
+  font-weight: 300;
+}
+
+.key:active { background: rgba(255, 255, 255, .2); }

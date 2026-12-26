@@ -4,13 +4,20 @@
 
   var state = {
     view: 'lock',
-    clock: S.startClock
+    clock: S.startClock,
+    pin: '',
+    pinError: false
   };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
+  }
+
+  function btn(act, arg, cls, inner) {
+    return '<button class="' + cls + '" data-act="' + act + '"' +
+      (arg != null ? ' data-arg="' + esc(arg) + '"' : '') + '>' + inner + '</button>';
   }
 
   function statusBar() {
@@ -31,15 +38,59 @@
       '<div class="lock-clock">' + state.clock + '</div>' +
       '<div class="lock-date">суббота, 14 марта</div>' +
       '<div class="notes">' + notes + '</div>' +
-      '<div class="lock-hint">Проведи вверх, чтобы открыть</div>' +
+      btn('unlock', null, 'lock-hint', 'Нажми, чтобы открыть') +
       '</div>';
   }
+
+  function pinView() {
+    var dots = '';
+    for (var i = 0; i < 4; i++) dots += '<i class="' + (i < state.pin.length ? 'on' : '') + '"></i>';
+    var keys = '';
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(function (k) {
+      if (!k) { keys += '<span></span>'; return; }
+      keys += btn(k === '⌫' ? 'pin-del' : 'pin-key', k === '⌫' ? null : k, 'key', k);
+    });
+    return '<div class="pin">' +
+      '<div class="pin-title">' + (state.pinError ? 'Неверный код' : 'Введите код') + '</div>' +
+      '<div class="pin-dots' + (state.pinError ? ' shake' : '') + '">' + dots + '</div>' +
+      '<div class="keys">' + keys + '</div>' +
+      '</div>';
+  }
+
+  function homeView() {
+    return '<div class="home"></div>';
+  }
+
+  var actions = {
+    unlock: function () { state.view = 'pin'; state.pin = ''; },
+    'pin-key': function (k) {
+      if (state.pin.length >= 4) return;
+      state.pinError = false;
+      state.pin += k;
+      if (state.pin.length === 4) {
+        if (state.pin === S.pin) state.view = 'home';
+        else { state.pinError = true; state.pin = ''; }
+      }
+    },
+    'pin-del': function () { state.pin = state.pin.slice(0, -1); }
+  };
 
   function render() {
     var body = '';
     if (state.view === 'lock') body = lockView();
+    else if (state.view === 'pin') body = pinView();
+    else body = homeView();
     screen.innerHTML = statusBar() + '<div class="view">' + body + '</div>';
   }
+
+  screen.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var fn = actions[el.getAttribute('data-act')];
+    if (!fn) return;
+    fn(el.getAttribute('data-arg'));
+    render();
+  });
 
   render();
 })();
