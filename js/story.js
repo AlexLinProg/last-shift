@@ -83,6 +83,17 @@
       }
     ],
 
+    // dir: in, out, missed
+    calls: [
+      { id: 'call-lena-2', name: 'Лена', dir: 'in', time: '05:49', dur: '2:10' },
+      { id: 'call-boss', name: 'Сан Саныч', dir: 'in', time: '04:02', dur: '6:31' },
+      { id: 'call-vadim', name: 'Вадим ЭнергоСервис', dir: 'out', time: '03:41', dur: 'не ответил' },
+      { id: 'call-ira-back', name: 'Ира (стажёр)', dir: 'out', time: '03:19', dur: '0:48' },
+      { id: 'call-ira', name: 'Ира (стажёр)', dir: 'missed', time: '03:15', dur: 'пропущенный (2)' },
+      { id: 'call-lena-out', name: 'Лена', dir: 'out', time: '02:50', dur: '1:12' },
+      { id: 'call-lena', name: 'Лена', dir: 'missed', time: '02:49', dur: 'пропущенный' }
+    ],
+
     notes: [
       {
         id: 'note-ups',

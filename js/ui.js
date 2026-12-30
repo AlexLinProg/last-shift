@@ -154,6 +154,18 @@
         }).join('');
       }
     },
+    calls: {
+      name: 'Телефон', icon: '☎', color: '#3478f6',
+      render: function () {
+        var arrows = { 'in': '↙', out: '↗', missed: '↙' };
+        return header('Недавние') + S.calls.map(function (c) {
+          seen(c.id);
+          return '<div class="row call ' + c.dir + '"><span class="call-dir">' + arrows[c.dir] + '</span>' +
+            '<span class="row-main"><b>' + esc(c.name) + '</b><span>' + esc(c.dur) + '</span></span>' +
+            '<span class="row-right">' + c.time + '</span></div>';
+        }).join('');
+      }
+    },
     notes: {
       name: 'Заметки', icon: '✎', color: '#d9a821',
       render: function (sub) {

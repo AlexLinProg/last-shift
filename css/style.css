@@ -238,6 +238,9 @@ button {
 
 .muted { color: #8a91a0; font-size: 13px; }
 
+.call-dir { width: 18px; color: #7d8596; }
+.call.missed b, .call.missed .call-dir { color: #ff5d55; }
+
 .chat {
   display: flex;
   flex-direction: column;
