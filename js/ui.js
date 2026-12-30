@@ -6,8 +6,32 @@
     view: 'lock',
     clock: S.startClock,
     pin: '',
-    pinError: false
+    pinError: false,
+    startedAt: 0,
+    left: Game.LIMIT
   };
+  var timer = null;
+
+  function startTimer() {
+    if (timer) return;
+    state.startedAt = Date.now();
+    timer = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    var passed = (Date.now() - state.startedAt) / 1000;
+    state.left = Game.LIMIT - passed;
+    state.clock = Game.clockAt(S.startClock, passed);
+    if (state.left <= 0) {
+      clearInterval(timer);
+      state.view = 'taken';
+      render();
+      return;
+    }
+    // каждую секунду весь экран не перерисовываем, только статус-бар
+    var el = document.getElementById('status');
+    if (el) el.innerHTML = statusInner();
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -20,11 +44,20 @@
       (arg != null ? ' data-arg="' + esc(arg) + '"' : '') + '>' + inner + '</button>';
   }
 
+  function statusInner() {
+    var pill = timer
+      ? '<span class="countdown' + (state.left < 60 ? ' hurry' : '') + '">' + Game.formatLeft(state.left) + '</span>'
+      : '';
+    return '<span class="status-time">' + state.clock + '</span>' + pill +
+      '<span class="status-icons">LTE <span class="battery"><i style="width:23%"></i></span> 23%</span>';
+  }
+
   function statusBar() {
-    return '<div class="status">' +
-      '<span class="status-time">' + state.clock + '</span>' +
-      '<span class="status-icons">LTE <span class="battery"><i style="width:23%"></i></span> 23%</span>' +
-      '</div>';
+    return '<div class="status" id="status">' + statusInner() + '</div>';
+  }
+
+  function takenView() {
+    return '<div class="taken"><p>Костя забирает телефон.</p></div>';
   }
 
   function lockView() {
@@ -110,7 +143,7 @@
       state.pinError = false;
       state.pin += k;
       if (state.pin.length === 4) {
-        if (state.pin === S.pin) state.view = 'home';
+        if (state.pin === S.pin) { state.view = 'home'; startTimer(); }
         else { state.pinError = true; state.pin = ''; }
       }
     },
@@ -128,6 +161,7 @@
     var body = '';
     if (state.view === 'lock') body = lockView();
     else if (state.view === 'pin') body = pinView();
+    else if (state.view === 'taken') body = takenView();
     else if (state.view === 'app') body = '<div class="app">' + apps[state.app].render(state.sub) + '</div>';
     else body = homeView();
     var bar = state.view === 'app' || state.view === 'home'

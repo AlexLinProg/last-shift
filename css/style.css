@@ -54,6 +54,26 @@ html, body {
   color: #cfd3dc;
 }
 
+.countdown {
+  background: #2b3242;
+  border-radius: 10px;
+  padding: 2px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown.hurry { background: #a3342c; color: #fff; }
+
+.taken {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background: #000;
+  color: #aab1c0;
+  text-align: center;
+}
+
 .status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 
 .battery {
