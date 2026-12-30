@@ -8,7 +8,8 @@
     pin: '',
     pinError: false,
     startedAt: 0,
-    left: Game.LIMIT
+    left: Game.LIMIT,
+    opened: {}
   };
   var timer = null;
 
@@ -110,12 +111,55 @@
     return null;
   }
 
+  function seen(id) {
+    if (id) state.opened[id] = true;
+  }
+
+  function bubble(m) {
+    if (m.day) return '<div class="day">' + esc(m.day) + '</div>';
+    if (m.read) return '<div class="read">' + esc(m.read) + '</div>';
+    var inner = '';
+    if (m.voice) {
+      inner = '<span class="voice"><span class="play">▶</span><span class="wave"></span>' + m.voice + '</span>';
+      if (state.opened[m.id]) inner += '<div class="transcript">' + esc(m.text) + '</div>';
+      else inner += btn('transcribe', m.id, 'link', 'Расшифровать');
+    } else if (m.photo) {
+      inner = '<span class="photo-stub">Фото</span>' + (m.text ? '<div>' + esc(m.text) + '</div>' : '');
+      seen(m.id);
+    } else {
+      inner = esc(m.text);
+      seen(m.id);
+    }
+    return '<div class="msg' + (m.me ? ' me' : '') + '"><div class="bubble">' + inner +
+      '<span class="time">' + m.time + '</span></div></div>';
+  }
+
+  function lastMsg(chat) {
+    for (var i = chat.messages.length - 1; i >= 0; i--) if (chat.messages[i].time) return chat.messages[i];
+    return {};
+  }
+
   var apps = {
+    messages: {
+      name: 'Сообщения', icon: '✉', color: '#2f9e5b',
+      render: function (sub) {
+        if (sub) {
+          var chat = find(S.chats, sub);
+          return header(chat.name) + '<div class="chat">' + chat.messages.map(bubble).join('') + '</div>';
+        }
+        return header('Сообщения') + S.chats.map(function (c) {
+          var m = lastMsg(c);
+          var preview = m.voice ? 'Голосовое ' + m.voice : m.photo ? 'Фото' : m.text;
+          return listItem('open', c.id, c.name, (m.me ? 'Вы: ' : '') + preview, m.time);
+        }).join('');
+      }
+    },
     notes: {
       name: 'Заметки', icon: '✎', color: '#d9a821',
       render: function (sub) {
         if (sub) {
           var n = find(S.notes, sub);
+          seen(n.id);
           return header(n.title) + '<div class="paper"><div class="muted">' + esc(n.date) + '</div>' +
             '<p>' + nl(n.text) + '</p></div>';
         }
@@ -150,6 +194,7 @@
     'pin-del': function () { state.pin = state.pin.slice(0, -1); },
     app: function (id) { state.view = 'app'; state.app = id; state.sub = null; },
     open: function (id) { state.sub = id; },
+    transcribe: function (id) { seen(id); },
     back: function () {
       if (state.sub) state.sub = null;
       else state.view = 'home';
