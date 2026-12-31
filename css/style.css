@@ -326,5 +326,14 @@ button {
 .pass-dir.in { color: #3ec27a; }
 .pass-dir.out { color: #e5a03a; }
 
+.mail-subject { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+
+.mail-text {
+  margin: 14px 0 0;
+  white-space: pre-wrap;
+  font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace;
+  color: #d4d9e2;
+}
+
 .paper { padding: 16px; line-height: 1.5; }
 .paper p { margin: 8px 0; }

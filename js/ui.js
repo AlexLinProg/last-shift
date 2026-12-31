@@ -200,6 +200,22 @@
         }).join('');
       }
     },
+    mail: {
+      name: 'Почта', icon: '@', color: '#2a7fc4',
+      render: function (sub) {
+        if (sub) {
+          var m = find(S.mail, sub);
+          seen(m.id);
+          return header('Письмо') + '<div class="paper">' +
+            '<div class="mail-subject">' + esc(m.subject) + '</div>' +
+            '<div class="muted">' + esc(m.from) + ' · ' + esc(m.date) + ', ' + m.time + '</div>' +
+            '<pre class="mail-text">' + esc(m.text) + '</pre></div>';
+        }
+        return header('Входящие') + S.mail.map(function (m) {
+          return listItem('open', m.id, m.from, m.subject, m.time);
+        }).join('');
+      }
+    },
     pass: {
       name: 'Пропуск', icon: '⌂', color: '#5b6b84',
       render: function () {
