@@ -199,6 +199,24 @@
           return listItem('open', n.id, n.title, n.text.split('\n')[0], n.date);
         }).join('');
       }
+    },
+    pass: {
+      name: 'Пропуск', icon: '⌂', color: '#5b6b84',
+      render: function () {
+        var day = '';
+        var rows = S.pass.events.map(function (e) {
+          seen(e.id);
+          var head = e.date !== day ? '<div class="pass-day">' + esc(e.date) + '</div>' : '';
+          day = e.date;
+          return head + '<div class="row"><span class="pass-dir ' + (e.dir === 'Вход' ? 'in' : 'out') + '">' +
+            (e.dir === 'Вход' ? '→' : '←') + '</span>' +
+            '<span class="row-main"><b>' + esc(e.dir) + '</b><span>' + esc(e.point) + '</span></span>' +
+            '<span class="row-right">' + e.time + '</span></div>';
+        }).join('');
+        return header('Кварц.Доступ') +
+          '<div class="pass-card"><span class="muted">' + esc(S.pass.card) + '</span><b>' + esc(S.owner) + '</b></div>' +
+          '<div class="muted pass-title">История проходов</div>' + rows;
+      }
     }
   };
 
