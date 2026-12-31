@@ -124,7 +124,8 @@
       if (state.opened[m.id]) inner += '<div class="transcript">' + esc(m.text) + '</div>';
       else inner += btn('transcribe', m.id, 'link', 'Расшифровать');
     } else if (m.photo) {
-      inner = '<span class="photo-stub">Фото</span>' + (m.text ? '<div>' + esc(m.text) + '</div>' : '');
+      inner = btn('photo', 'ph-' + m.photo, 'thumb in-chat', Photos.photo(m.photo)) +
+        (m.text ? '<div>' + esc(m.text) + '</div>' : '');
       seen(m.id);
     } else {
       inner = esc(m.text);
@@ -152,6 +153,25 @@
           var preview = m.voice ? 'Голосовое ' + m.voice : m.photo ? 'Фото' : m.text;
           return listItem('open', c.id, c.name, (m.me ? 'Вы: ' : '') + preview, m.time);
         }).join('');
+      }
+    },
+    gallery: {
+      name: 'Галерея', icon: '▣', color: '#c2417a',
+      render: function (sub) {
+        if (sub) {
+          var p = find(S.gallery, sub);
+          seen(p.id);
+          var info = state.info
+            ? '<div class="exif"><div><span>Снято</span>' + esc(p.taken) + '</div>' +
+              '<div><span>Источник</span>' + esc(p.device) + '</div>' +
+              '<div><span>Место</span>' + esc(p.where) + '</div></div>'
+            : '';
+          return header('Фото') + '<div class="viewer">' + Photos.photo(p.photo) + '</div>' +
+            btn('info', null, 'info-btn', state.info ? 'Скрыть сведения' : 'ⓘ Сведения') + info;
+        }
+        return header('Галерея') + '<div class="thumbs">' + S.gallery.map(function (p) {
+          return btn('open', p.id, 'thumb', Photos.photo(p.photo));
+        }).join('') + '</div>';
       }
     },
     calls: {
@@ -204,14 +224,26 @@
       }
     },
     'pin-del': function () { state.pin = state.pin.slice(0, -1); },
-    app: function (id) { state.view = 'app'; state.app = id; state.sub = null; },
-    open: function (id) { state.sub = id; },
+    app: function (id) { state.view = 'app'; state.app = id; state.sub = null; state.prev = null; },
+    open: function (id) { state.sub = id; state.info = false; },
     transcribe: function (id) { seen(id); },
+    info: function () { state.info = !state.info; },
+    // фото из чата открываю в галерее, а назад возвращаю в чат
+    photo: function (id) {
+      state.prev = { app: state.app, sub: state.sub };
+      state.app = 'gallery';
+      state.sub = id;
+      state.info = false;
+    },
     back: function () {
-      if (state.sub) state.sub = null;
+      if (state.prev) {
+        state.app = state.prev.app;
+        state.sub = state.prev.sub;
+        state.prev = null;
+      } else if (state.sub) state.sub = null;
       else state.view = 'home';
     },
-    home: function () { state.view = 'home'; state.sub = null; }
+    home: function () { state.view = 'home'; state.sub = null; state.prev = null; }
   };
 
   function render() {

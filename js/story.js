@@ -83,6 +83,16 @@
       }
     ],
 
+    // taken - время съёмки из сведений файла, оно не всегда совпадает с тем, когда фото прислали
+    gallery: [
+      { id: 'ph-racks-kostya', photo: 'racks-kostya', taken: '14 марта, 03:34', device: 'камера телефона', where: 'ДЦ «Кварц», зал 2' },
+      { id: 'ph-racks-ira', photo: 'racks-ira', taken: '14 марта, 03:17', device: 'получено от: Ира (стажёр)', where: 'ДЦ «Кварц», зал 2' },
+      { id: 'ph-receipt', photo: 'receipt', taken: '14 марта, 03:07', device: 'камера телефона', where: 'ул. Лесная' },
+      { id: 'ph-ups', photo: 'ups', taken: '13 марта, 22:43', device: 'получено от: Вадим ЭнергоСервис', where: 'ДЦ «Кварц», зал 2' },
+      { id: 'ph-drawing', photo: 'drawing', taken: '10 марта, 19:20', device: 'камера телефона', where: 'дом' },
+      { id: 'ph-instruction', photo: 'instruction', taken: '2 марта, 21:05', device: 'камера телефона', where: 'ДЦ «Кварц», зал 2' }
+    ],
+
     // dir: in, out, missed
     calls: [
       { id: 'call-lena-2', name: 'Лена', dir: 'in', time: '05:49', dur: '2:10' },
