@@ -216,6 +216,19 @@
         }).join('');
       }
     },
+    recorder: {
+      name: 'Диктофон', icon: '●', color: '#d0453a',
+      render: function () {
+        return header('Записи') + S.recordings.map(function (r) {
+          var body = state.opened[r.id]
+            ? '<div class="transcript">' + esc(r.text) + '</div>'
+            : btn('transcribe', r.id, 'link', 'Расшифровать');
+          return '<div class="rec"><div class="rec-top"><span class="play">▶</span>' +
+            '<span class="row-main"><b>' + esc(r.name) + '</b><span>' + esc(r.created) + '</span></span>' +
+            '<span class="row-right">' + r.dur + '</span></div>' + body + '</div>';
+        }).join('');
+      }
+    },
     pass: {
       name: 'Пропуск', icon: '⌂', color: '#5b6b84',
       render: function () {
