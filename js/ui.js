@@ -3,7 +3,7 @@
   var screen = document.getElementById('screen');
 
   var state = {
-    view: 'lock',
+    view: 'intro',
     clock: S.startClock,
     pin: '',
     pinError: false,
@@ -59,6 +59,12 @@
 
   function takenView() {
     return '<div class="taken"><p>Костя забирает телефон.</p></div>';
+  }
+
+  function introView() {
+    return '<div class="intro">' + S.intro.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+      '<p class="muted">' + esc(S.introHint) + '</p>' +
+      btn('take', null, 'big-btn', 'Взять телефон') + '</div>';
   }
 
   function lockView() {
@@ -260,13 +266,14 @@
   }
 
   var actions = {
+    take: function () { state.view = 'lock'; startTimer(); },
     unlock: function () { state.view = 'pin'; state.pin = ''; },
     'pin-key': function (k) {
       if (state.pin.length >= 4) return;
       state.pinError = false;
       state.pin += k;
       if (state.pin.length === 4) {
-        if (state.pin === S.pin) { state.view = 'home'; startTimer(); }
+        if (state.pin === S.pin) state.view = 'home';
         else { state.pinError = true; state.pin = ''; }
       }
     },
@@ -295,14 +302,16 @@
 
   function render() {
     var body = '';
-    if (state.view === 'lock') body = lockView();
+    if (state.view === 'intro') body = introView();
+    else if (state.view === 'lock') body = lockView();
     else if (state.view === 'pin') body = pinView();
     else if (state.view === 'taken') body = takenView();
     else if (state.view === 'app') body = '<div class="app">' + apps[state.app].render(state.sub) + '</div>';
     else body = homeView();
     var bar = state.view === 'app' || state.view === 'home'
       ? '<div class="navbar">' + btn('home', null, 'home-btn', '') + '</div>' : '';
-    screen.innerHTML = statusBar() + '<div class="view">' + body + '</div>' + bar;
+    var top = state.view === 'intro' ? '' : statusBar();
+    screen.innerHTML = top + '<div class="view">' + body + '</div>' + bar;
   }
 
   screen.addEventListener('click', function (e) {
