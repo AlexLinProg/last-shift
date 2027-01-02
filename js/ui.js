@@ -9,7 +9,8 @@
     pinError: false,
     startedAt: 0,
     left: Game.LIMIT,
-    opened: {}
+    opened: {},
+    marks: {}
   };
   var timer = null;
 
@@ -142,6 +143,11 @@
     if (id) state.opened[id] = true;
   }
 
+  // 📌 пометка улики, потом эти пометки видно в отчёте
+  function mark(id) {
+    return btn('mark', id, 'mark' + (state.marks[id] ? ' on' : ''), '📌');
+  }
+
   function bubble(m) {
     if (m.day) return '<div class="day">' + esc(m.day) + '</div>';
     if (m.read) return '<div class="read">' + esc(m.read) + '</div>';
@@ -159,7 +165,7 @@
       seen(m.id);
     }
     return '<div class="msg' + (m.me ? ' me' : '') + '"><div class="bubble">' + inner +
-      '<span class="time">' + m.time + '</span></div></div>';
+      '<span class="time">' + (m.id ? mark(m.id) : '') + m.time + '</span></div></div>';
   }
 
   function lastMsg(chat) {
@@ -194,7 +200,8 @@
               '<div><span>Место</span>' + esc(p.where) + '</div></div>'
             : '';
           return header('Фото') + '<div class="viewer">' + Photos.photo(p.photo) + '</div>' +
-            btn('info', null, 'info-btn', state.info ? 'Скрыть сведения' : 'ⓘ Сведения') + info;
+            '<div class="tools">' + btn('info', null, 'info-btn', state.info ? 'Скрыть сведения' : 'ⓘ Сведения') +
+            mark(p.id) + '</div>' + info;
         }
         return header('Галерея') + '<div class="thumbs">' + S.gallery.map(function (p) {
           return btn('open', p.id, 'thumb', Photos.photo(p.photo));
@@ -209,7 +216,7 @@
           seen(c.id);
           return '<div class="row call ' + c.dir + '"><span class="call-dir">' + arrows[c.dir] + '</span>' +
             '<span class="row-main"><b>' + esc(c.name) + '</b><span>' + esc(c.dur) + '</span></span>' +
-            '<span class="row-right">' + c.time + '</span></div>';
+            '<span class="row-right">' + c.time + '</span>' + mark(c.id) + '</div>';
         }).join('');
       }
     },
@@ -219,7 +226,7 @@
         if (sub) {
           var n = find(S.notes, sub);
           seen(n.id);
-          return header(n.title) + '<div class="paper"><div class="muted">' + esc(n.date) + '</div>' +
+          return header(n.title) + '<div class="paper"><div class="muted">' + esc(n.date) + ' ' + mark(n.id) + '</div>' +
             '<p>' + nl(n.text) + '</p></div>';
         }
         return header('Заметки') + S.notes.map(function (n) {
@@ -235,7 +242,7 @@
           seen(m.id);
           return header('Письмо') + '<div class="paper">' +
             '<div class="mail-subject">' + esc(m.subject) + '</div>' +
-            '<div class="muted">' + esc(m.from) + ' · ' + esc(m.date) + ', ' + m.time + '</div>' +
+            '<div class="muted">' + esc(m.from) + ' · ' + esc(m.date) + ', ' + m.time + ' ' + mark(m.id) + '</div>' +
             '<pre class="mail-text">' + esc(m.text) + '</pre></div>';
         }
         return header('Входящие') + S.mail.map(function (m) {
@@ -252,7 +259,7 @@
             : btn('transcribe', r.id, 'link', 'Расшифровать');
           return '<div class="rec"><div class="rec-top"><span class="play">▶</span>' +
             '<span class="row-main"><b>' + esc(r.name) + '</b><span>' + esc(r.created) + '</span></span>' +
-            '<span class="row-right">' + r.dur + '</span></div>' + body + '</div>';
+            '<span class="row-right">' + r.dur + '</span>' + mark(r.id) + '</div>' + body + '</div>';
         }).join('');
       }
     },
@@ -267,7 +274,7 @@
           return head + '<div class="row"><span class="pass-dir ' + (e.dir === 'Вход' ? 'in' : 'out') + '">' +
             (e.dir === 'Вход' ? '→' : '←') + '</span>' +
             '<span class="row-main"><b>' + esc(e.dir) + '</b><span>' + esc(e.point) + '</span></span>' +
-            '<span class="row-right">' + e.time + '</span></div>';
+            '<span class="row-right">' + e.time + '</span>' + (e.id ? mark(e.id) : '') + '</div>';
         }).join('');
         return header('Кварц.Доступ') +
           '<div class="pass-card"><span class="muted">' + esc(S.pass.card) + '</span><b>' + esc(S.owner) + '</b></div>' +
@@ -288,6 +295,10 @@
   }
 
   var actions = {
+    mark: function (id) {
+      if (state.marks[id]) delete state.marks[id];
+      else state.marks[id] = true;
+    },
     giveback: function () { finish(true); },
     report: function () { state.view = 'report'; },
     take: function () { state.view = 'lock'; startTimer(); },

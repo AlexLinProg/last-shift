@@ -395,5 +395,18 @@ button {
 .rec .link { margin-left: 36px; }
 .rec .transcript { margin-left: 36px; }
 
+.mark {
+  font-size: 13px;
+  padding: 2px 4px;
+  margin: 0 4px;
+  filter: grayscale(1);
+  opacity: .35;
+}
+
+.mark.on { filter: none; opacity: 1; }
+.tools { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.tools .info-btn { margin: 10px 0; }
+.tools .mark { font-size: 18px; }
+
 .paper { padding: 16px; line-height: 1.5; }
 .paper p { margin: 8px 0; }
