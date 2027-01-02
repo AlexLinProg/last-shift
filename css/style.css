@@ -66,12 +66,41 @@ html, body {
 .taken {
   min-height: 100%;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
   padding: 30px;
   background: #000;
-  color: #aab1c0;
-  text-align: center;
+  color: #d4d9e2;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.banner {
+  position: absolute;
+  top: 34px;
+  left: 8px;
+  right: 8px;
+  z-index: 5;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(40, 44, 56, .97);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+  font-size: 14px;
+  animation: drop .3s;
+}
+
+.banner b { display: block; font-size: 12px; color: #9aa2b2; }
+
+@keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
+
+.giveback {
+  display: block;
+  margin: 40px auto 0;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .08);
+  color: #cfd3dc;
+  font-size: 14px;
 }
 
 .intro {

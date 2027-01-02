@@ -24,8 +24,12 @@
     state.left = Game.LIMIT - passed;
     state.clock = Game.clockAt(S.startClock, passed);
     if (state.left <= 0) {
-      clearInterval(timer);
-      state.view = 'taken';
+      finish(false);
+      render();
+      return;
+    }
+    if (state.left <= 60 && !state.warned) {
+      state.warned = true;
       render();
       return;
     }
@@ -57,8 +61,25 @@
     return '<div class="status" id="status">' + statusInner() + '</div>';
   }
 
+  function finish(early) {
+    clearInterval(timer);
+    state.view = 'taken';
+    state.early = early;
+  }
+
   function takenView() {
-    return '<div class="taken"><p>Костя забирает телефон.</p></div>';
+    var text = state.early
+      ? 'Я выхожу в коридор и отдаю Косте телефон. Он не спрашивает, что я нашёл.'
+      : 'Костя возвращается раньше, чем я успеваю дочитать. Молча забирает телефон и уходит.';
+    return '<div class="taken"><p>' + text + '</p>' +
+      '<p class="muted">До отправки отчёта клиенту меньше трёх часов.</p>' +
+      btn('report', null, 'big-btn', 'Писать отчёт') + '</div>';
+  }
+
+  // уведомление поверх всего, когда осталась минута
+  function banner() {
+    if (!state.warned || state.view === 'taken' || state.view === 'report') return '';
+    return '<div class="banner"><b>Костя</b> мне пора. давай телефон</div>';
   }
 
   function introView() {
@@ -262,10 +283,13 @@
         '<span class="icon-img" style="background:' + a.color + '">' + a.icon + '</span>' +
         '<span class="icon-name">' + esc(a.name) + '</span>');
     }).join('');
-    return '<div class="home"><div class="grid">' + icons + '</div></div>';
+    return '<div class="home"><div class="grid">' + icons + '</div>' +
+      btn('giveback', null, 'giveback', 'Вернуть телефон Косте') + '</div>';
   }
 
   var actions = {
+    giveback: function () { finish(true); },
+    report: function () { state.view = 'report'; },
     take: function () { state.view = 'lock'; startTimer(); },
     unlock: function () { state.view = 'pin'; state.pin = ''; },
     'pin-key': function (k) {
@@ -306,12 +330,14 @@
     else if (state.view === 'lock') body = lockView();
     else if (state.view === 'pin') body = pinView();
     else if (state.view === 'taken') body = takenView();
+    else if (state.view === 'report') body = '<div class="taken"><p>Тут будет отчёт.</p></div>';
     else if (state.view === 'app') body = '<div class="app">' + apps[state.app].render(state.sub) + '</div>';
     else body = homeView();
     var bar = state.view === 'app' || state.view === 'home'
       ? '<div class="navbar">' + btn('home', null, 'home-btn', '') + '</div>' : '';
-    var top = state.view === 'intro' ? '' : statusBar();
-    screen.innerHTML = top + '<div class="view">' + body + '</div>' + bar;
+    var noBar = { intro: 1, taken: 1, report: 1 };
+    var top = noBar[state.view] ? '' : statusBar();
+    screen.innerHTML = top + banner() + '<div class="view">' + body + '</div>' + bar;
   }
 
   screen.addEventListener('click', function (e) {
